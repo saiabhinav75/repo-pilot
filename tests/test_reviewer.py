@@ -7,14 +7,14 @@ from repopilot.graph.build import build_graph
 
 class FakeClient:
     def __init__(self, payload):
-        self.messages = SimpleNamespace(create=lambda **kw: self._create(**kw))
+        self.messages = SimpleNamespace(parse=lambda **kw: self._parse(**kw))
         self.payload = payload
         self.calls = []
 
-    def _create(self, **kw):
+    def _parse(self, **kw):
         self.calls.append(kw)
-        block = SimpleNamespace(type="tool_use", name="submit_review", input=self.payload)
-        return SimpleNamespace(content=[block])
+        parsed = kw["output_format"].model_validate(self.payload)
+        return SimpleNamespace(parsed_output=parsed, stop_reason="end_turn")
 
 
 PAYLOAD = {
