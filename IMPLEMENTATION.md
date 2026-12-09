@@ -169,3 +169,17 @@ Tasks:
 - Model per agent (cost versus quality), and whether to use a cheaper model for the verifier.
 - Target languages for the first release (affects tree-sitter grammars and tools).
 - Approval channel for HITL (GitHub-native versus Slack).
+
+## Backlog (not scheduled)
+
+### Reusable workflow for other projects
+Goal: adopt RepoPilot in any repo (Java or otherwise) with a few lines, and update the version in one place.
+
+Today a project copies `.github/workflows/repopilot.yml` and pins its own `REPOPILOT_REF`. Instead:
+1. Turn the workflow in this repo into a reusable workflow (`on: workflow_call`, with a `secrets: ANTHROPIC_API_KEY` input and an optional `ref` input).
+2. Each project keeps a small caller file that triggers on `pull_request` and does `uses: saiabhinav75/repo-pilot/.github/workflows/review.yml@<tag or sha>`, passing the secret.
+3. Version by tag (`v1`, `v1.1`), so a project upgrades by changing one tag.
+4. Keep this repo public (or grant access) so other repos can call it; note the fork-PR limitation still applies.
+5. Document adoption in the README: add the secret, add the caller file, open a PR.
+
+Do this once a second project needs RepoPilot. Before that, the copy-one-file approach is enough.
