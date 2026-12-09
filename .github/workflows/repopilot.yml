@@ -20,13 +20,16 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # RepoPilot is installed from this pinned commit of its own repo, never from the PR's
+      # checkout. The PR is read through the GitHub API only, so no PR code is ever executed.
+      # Bump the SHA to roll out a new version.
+      REPOPILOT_REF: 57c68308c8743262760505d61c2d953da861a24d
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
-      - run: pip install .
+      - run: pip install "git+https://github.com/saiabhinav75/repo-pilot.git@${REPOPILOT_REF}"
       - run: python -m repopilot
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
