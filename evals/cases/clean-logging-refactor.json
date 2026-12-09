@@ -1,0 +1,11 @@
+{
+  "id": "clean-logging-refactor",
+  "title": "Use logging instead of print",
+  "body": "Replace print with logger calls.",
+  "base_files": {
+    "jobs/runner.py": "def run(job):\n    print(\"starting\", job)\n    result = job()\n    print(\"done\", job)\n    return result\n"
+  },
+  "files": {
+    "jobs/runner.py": "import logging\n\nlogger = logging.getLogger(__name__)\n\n\ndef run(job):\n    logger.info(\"starting %s\", job)\n    result = job()\n    logger.info(\"done %s\", job)\n    return result\n"
+  }
+}

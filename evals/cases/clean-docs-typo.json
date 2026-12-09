@@ -1,0 +1,11 @@
+{
+  "id": "clean-docs-typo",
+  "title": "Fix typo in README",
+  "body": "numbre -> number",
+  "base_files": {
+    "README.md": "# Demo\n\nThis tool reads a file and prints the numbre of lines.\n"
+  },
+  "files": {
+    "README.md": "# Demo\n\nThis tool reads a file and prints the number of lines.\n"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "bug-path-traversal",
+  "title": "Add upload reader",
+  "body": "Reads an uploaded file by name.",
+  "files": {
+    "app/uploads.py": "import os\n\nUPLOAD_DIR = \"/var/app/uploads\"\n\n\ndef read_upload(filename):\n    path = os.path.join(UPLOAD_DIR, filename)\n    with open(path, \"rb\") as f:\n        return f.read()\n"
+  },
+  "expected": [
+    {
+      "file": "app/uploads.py",
+      "keywords": [
+        "path traversal",
+        "directory traversal",
+        "../",
+        "absolute path",
+        "os.path.join"
+      ],
+      "description": "Path traversal via user-controlled filename"
+    }
+  ],
+  "acceptable": [
+    {
+      "file": "app/uploads.py",
+      "keywords": [
+        "error handling",
+        "filenotfound",
+        "size",
+        "not exist",
+        "no test",
+        "untested",
+        "test coverage",
+        "add test"
+      ],
+      "description": "Other hardening"
+    }
+  ]
+}

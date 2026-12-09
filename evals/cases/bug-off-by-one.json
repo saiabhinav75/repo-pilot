@@ -1,0 +1,39 @@
+{
+  "id": "bug-off-by-one",
+  "title": "Add moving average",
+  "body": "Computes a moving average over a window.",
+  "files": {
+    "stats/window.py": "def moving_average(values, size):\n    averages = []\n    for i in range(len(values) - size + 2):\n        window = values[i:i + size]\n        averages.append(sum(window) / size)\n    return averages\n"
+  },
+  "expected": [
+    {
+      "file": "stats/window.py",
+      "keywords": [
+        "off-by-one",
+        "off by one",
+        "last window",
+        "shorter",
+        "partial window",
+        "incomplete window",
+        "range("
+      ],
+      "description": "Off-by-one: loop runs one window too many, last window is short"
+    }
+  ],
+  "acceptable": [
+    {
+      "file": "stats/window.py",
+      "keywords": [
+        "zero",
+        "size <= 0",
+        "validate",
+        "empty",
+        "no test",
+        "untested",
+        "test coverage",
+        "add test"
+      ],
+      "description": "Input validation and tests"
+    }
+  ]
+}

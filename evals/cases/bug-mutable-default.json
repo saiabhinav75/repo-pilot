@@ -1,0 +1,34 @@
+{
+  "id": "bug-mutable-default",
+  "title": "Add cart helper",
+  "body": "Adds an item to a cart list.",
+  "files": {
+    "cart/cart.py": "def add_item(item, items=[]):\n    items.append(item)\n    return items\n"
+  },
+  "expected": [
+    {
+      "file": "cart/cart.py",
+      "keywords": [
+        "mutable",
+        "default argument",
+        "shared between calls",
+        "default value"
+      ],
+      "description": "Mutable default argument shared between calls"
+    }
+  ],
+  "acceptable": [
+    {
+      "file": "cart/cart.py",
+      "keywords": [
+        "type hint",
+        "docstring",
+        "no test",
+        "untested",
+        "test coverage",
+        "add test"
+      ],
+      "description": "Style and tests"
+    }
+  ]
+}

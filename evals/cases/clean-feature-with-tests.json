@@ -1,0 +1,9 @@
+{
+  "id": "clean-feature-with-tests",
+  "title": "Add clamp helper",
+  "body": "Adds clamp() with tests.",
+  "files": {
+    "utils/numbers.py": "def clamp(value: float, low: float, high: float) -> float:\n    \"\"\"Limit value to the inclusive range [low, high].\"\"\"\n    if low > high:\n        raise ValueError(\"low must not exceed high\")\n    return max(low, min(value, high))\n",
+    "tests/test_numbers.py": "import pytest\n\nfrom utils.numbers import clamp\n\n\ndef test_clamp_inside_and_outside():\n    assert clamp(5, 0, 10) == 5\n    assert clamp(-1, 0, 10) == 0\n    assert clamp(11, 0, 10) == 10\n\n\ndef test_clamp_rejects_inverted_range():\n    with pytest.raises(ValueError):\n        clamp(1, 5, 0)\n"
+  }
+}

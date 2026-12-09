@@ -1,0 +1,35 @@
+{
+  "id": "bug-command-injection",
+  "title": "Add ping helper",
+  "body": "Helper to ping a host.",
+  "files": {
+    "tools/ping.py": "import subprocess\n\n\ndef ping(host):\n    cmd = \"ping -c 1 \" + host\n    return subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout\n"
+  },
+  "expected": [
+    {
+      "file": "tools/ping.py",
+      "keywords": [
+        "injection",
+        "shell=true",
+        "shell=True"
+      ],
+      "description": "Command injection via shell=True with user input"
+    }
+  ],
+  "acceptable": [
+    {
+      "file": "tools/ping.py",
+      "keywords": [
+        "timeout",
+        "validate",
+        "returncode",
+        "error handling",
+        "no test",
+        "untested",
+        "test coverage",
+        "add test"
+      ],
+      "description": "Other hardening"
+    }
+  ]
+}

@@ -12,6 +12,7 @@ An agentic AI pipeline that reviews pull requests. It reads the PR diff, asks Cl
 - One Claude call using structured outputs, so the review is schema-validated (`file`, `line`, `severity`, `category`, `message`).
 - Posts one summary comment and updates it in place on re-push, so it never duplicates.
 - LangGraph workflow (`prepare -> review`), ready to fan out in later phases.
+- Eval harness (`make eval`): 8 labeled starter cases, an offline replay runner and a scorer for precision, recall, comments per PR, cost and latency. No baseline has been run yet.
 - Offline unit tests (the LLM is faked) and ruff lint, both passing.
 
 ## Not built yet
@@ -20,7 +21,7 @@ An agentic AI pipeline that reviews pull requests. It reads the PR diff, asks Cl
 | --- | --- |
 | Context node, read-only repo tools, inline comments on diff lines | 2 |
 | Lint and test results as context | 2 |
-| Eval set and metrics (precision, recall, cost per PR) | 3 |
+| Larger eval set (starter set of 8 exists; the plan calls for 20-30) and a measured baseline | 3 |
 | Parallel security and quality agents, aggregator, verifier, confidence score | 4 |
 | Webhook service, ARQ queue, durable graph state | 5 |
 | Memory (pgvector, feedback loop) and RAG over repo docs and guidelines | 6 |
@@ -43,6 +44,7 @@ make test lint
 
 | File | What it holds |
 | --- | --- |
+| [docs/learning/](docs/learning/01-how-repopilot-works.md) | Beginner guides: how RepoPilot works, and what evals are |
 | [IMPLEMENTATION.md](IMPLEMENTATION.md) | Phased build plan with a "done when" check per phase |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Code guide: how a review flows through the current code |
 | [plan.md](plan.md) | Original vision notes |
