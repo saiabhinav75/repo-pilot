@@ -47,7 +47,18 @@ Each case lists:
 `evals/run.py` sends each case through the same review graph used in production, but never posts to GitHub. It records the findings, the tokens used, the cost and the time.
 
 ### 3. The scorer (grading)
-`evals/metrics.py` checks each finding against the labels. A finding is **correct** if it is in the right file and its message mentions one of the label's keywords (for example "sql injection" or "parameteriz"). This keyword matching is simple on purpose: it's cheap, free of AI cost, and you can read exactly why something was marked wrong. Its weakness is that the model may describe a real bug in words you didn't list, so when you see a "false positive" that is actually right, add its wording to the case.
+`evals/metrics.py` checks each finding against the labels. The core question is: **does this finding describe the same problem as a labeled one?** There is no single official answer, so here are the common methods and which one we use.
+
+| Method | How it decides a finding is correct | Strength | Weakness |
+| --- | --- | --- | --- |
+| Keywords (**what we use today**) | Same file, and the message mentions any of the label's keywords (for example "sql injection" or "parameteriz") | Free, and you can read exactly why something was marked wrong | Brittle: a correct finding in different words counts as wrong |
+| Location match | Same file, and the finding's line falls inside the labeled line range | Free, and wording doesn't matter | A different bug on nearby lines also matches, and models give imprecise line numbers |
+| LLM judge | A second model call decides: "does this finding describe the same issue as this label?" | Handles different wording. Common for code-review bots | Costs a little, and the judge can be wrong, so you spot-check it |
+| Human review | A person marks each finding right or wrong | This is the ground truth | Slow, and doesn't scale |
+
+**What the professionals do:** they combine them. An automatic score (location plus an LLM judge) runs on every change, and humans check a sample to confirm the automatic score can be trusted. Human labels are the real standard. The automatic methods are approximations you calibrate against them.
+
+**Why we start with keywords:** it's the cheapest way to get a first baseline from 8 cases. The cost is that it can understate precision. When you see a "false positive" that is actually right, add its wording to the case (or list it under `acceptable`). Upgrading to location matching and an LLM judge is a planned improvement.
 
 ## The numbers, explained with an example
 
@@ -96,6 +107,7 @@ Copy a file in `evals/cases/` and edit it. Give `files` the code after the PR (a
 - **Overfitting.** If you keep tuning the prompt until it aces these 8 cases, you may have only taught it these 8 cases. Keep adding new, different cases, and hold some back that you never tune against.
 - **Too few cases.** 8 is a starter set. Results from 8 cases are noisy: one case flipping moves precision a lot. The plan calls for 20-30. Treat early numbers as a rough signal.
 - **Noise between runs.** The same prompt can score slightly differently on two runs. Run twice before believing a small difference.
+- **A weak scorer.** The scoring method is part of the exam. Keyword matching can mark right answers wrong, so check a sample of the marked-wrong findings by hand before trusting a low precision number.
 - **Bad labels.** If the answer key is wrong, the score is wrong. Re-read your labels.
 - **Measuring the wrong thing.** Precision and recall depend on what you label as "a problem". Be consistent.
 
@@ -113,6 +125,8 @@ Copy a file in `evals/cases/` and edit it. Give `files` the code after the PR (a
 | Baseline | Your first score, which later changes are compared against |
 | Regression | A change that makes the score worse |
 | Overfitting | Tuning to the exam instead of to real life |
+| LLM judge | A second model call that grades whether a finding matches a label |
+| Ground truth | The answer key that humans verified, the standard everything else is checked against |
 
 ## Try it yourself
 1. Open `evals/cases/clean-docs-typo.json`. Why does it have no `expected` entries? What would a false positive look like here?
