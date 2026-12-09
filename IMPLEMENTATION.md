@@ -152,7 +152,7 @@ Tasks:
 - **Security:** agents are read-only; PR text is treated as untrusted; never execute PR code; secrets only in env/Actions secrets.
 - **Observability:** trace every node from phase 2 onward; log tokens and cost per review.
 - **Tests:** unit tests for diff parsing and line mapping, aggregator dedup, and webhook signature verification. Mock the LLM in unit tests.
-- **Docs:** update `CHECKLIST.md` as items finish, and only claim metrics that the eval report shows (per README rule).
+- **Docs:** update the README status sections as phases finish, and only claim metrics that the eval report shows (per README rule).
 
 ## Risks and mitigations
 

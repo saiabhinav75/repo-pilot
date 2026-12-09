@@ -1,24 +1,57 @@
 # RepoPilot
 
-An agentic AI pipeline that reviews pull requests. It reads the diff, runs lint and tests, retrieves the repo's own docs and coding guidelines (RAG), and posts a structured review with suggested tests and doc updates. Runs as a GitHub Actions check.
+An agentic AI pipeline that reviews pull requests. It reads the PR diff, asks Claude for a structured review, and posts it as a single advisory comment. Runs as a GitHub Actions check.
 
-**Status:** planned. Build starts the week of 2 Nov 2026. See [PLAN.md](PLAN.md).
+**Status:** early build. Phases 0-1 (setup and a single-reviewer vertical slice) are coded and unit-tested. It has not yet been run end to end on a real PR, and there are no eval results yet. See [IMPLEMENTATION.md](IMPLEMENTATION.md) for the phase plan.
 
-## Why this project
+## What works today
 
-It targets the EY GDS AI Automation Engineer role (req 1735916): agent frameworks, RAG, evaluation, and AI inside CI/CD. Everything uses well-documented tools a developer can pick up in days. [JD-MAPPING.md](JD-MAPPING.md) maps each requirement to a feature.
+- GitHub Action on PR `opened`, `synchronize` and `reopened`. A new push cancels the stale run.
+- Fetches the PR metadata and diff through the GitHub API (PR code is never checked out or executed).
+- Diff-size guard: oversized diffs are truncated on a line boundary, with a notice in the comment.
+- One Claude call with a forced tool call, so the output is structured and validated (`file`, `line`, `severity`, `category`, `message`).
+- Posts one summary comment and updates it in place on re-push, so it never duplicates.
+- LangGraph workflow (`prepare -> review`), ready to fan out in later phases.
+- 6 offline unit tests (the LLM is faked) and ruff lint, both passing.
+
+## Not built yet
+
+| Planned | Phase |
+| --- | --- |
+| Context node, read-only repo tools, inline comments on diff lines | 2 |
+| Lint and test results as context | 2 |
+| Eval set and metrics (precision, recall, cost per PR) | 3 |
+| Parallel security and quality agents, aggregator, verifier, confidence score | 4 |
+| Webhook service, ARQ queue, durable graph state | 5 |
+| Memory (pgvector, feedback loop) and RAG over repo docs and guidelines | 6 |
+| Human in the loop | 7 |
+
+## Run it
+
+Add an `ANTHROPIC_API_KEY` secret in the repo settings and open a PR from a branch in the same repo (fork PRs are skipped because they get no secrets). The workflow installs RepoPilot from a commit pinned in `REPOPILOT_REF` in `.github/workflows/repopilot.yml`; bump it to roll out new code.
+
+Locally:
+
+```
+make setup
+cp .env.example .env        # fill in the keys
+REPOPILOT_PR=<n> .venv/bin/python -m repopilot
+make test lint
+```
 
 ## Docs
 
 | File | What it holds |
 | --- | --- |
-| [PLAN.md](PLAN.md) | Day-by-day build plan for one week |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Agent graph, tech choices, repo layout |
-| [EVALUATION.md](EVALUATION.md) | Dataset, metrics, how results are reported |
-| [LEARNING.md](LEARNING.md) | What to learn each day, with links to search for |
-| [CHECKLIST.md](CHECKLIST.md) | Progress tracker and definition of done |
-| [JD-MAPPING.md](JD-MAPPING.md) | Job requirement to feature mapping |
+| [IMPLEMENTATION.md](IMPLEMENTATION.md) | Phased build plan with a "done when" check per phase |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Code guide: how a review flows through the current code |
+| [plan.md](plan.md) | Original vision notes |
+| [REVIEW.md](REVIEW.md) | Design review of the vision, with the reasoning behind the changes |
+
+## Why this project
+
+It targets the EY GDS AI Automation Engineer role (req 1735916): agent frameworks, RAG, evaluation, and AI inside CI/CD.
 
 ## Rule for the resume
 
-The resume lists this project as in development. Update the wording only after the matching checklist item is done. Never claim a number (precision, recall, latency) that the eval results do not show.
+The resume lists this project as in development. Update the wording only after the matching phase's "done when" check in IMPLEMENTATION.md is met. Never claim a number (precision, recall, latency) that the eval results do not show.
