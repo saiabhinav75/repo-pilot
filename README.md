@@ -44,7 +44,7 @@ make test lint
 
 | File | What it holds |
 | --- | --- |
-| [docs/learning/](docs/learning/01-how-repopilot-works.md) | Beginner guides: how RepoPilot works, and what evals are |
+| [docs/learning/](docs/learning/README.md) | Beginner guides: how RepoPilot works, and what evals are |
 | [IMPLEMENTATION.md](IMPLEMENTATION.md) | Phased build plan with a "done when" check per phase |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Code guide: how a review flows through the current code |
 | [plan.md](plan.md) | Original vision notes |
