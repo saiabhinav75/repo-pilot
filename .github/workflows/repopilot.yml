@@ -24,7 +24,7 @@ jobs:
       # RepoPilot is installed from this pinned commit of its own repo, never from the PR's
       # checkout. The PR is read through the GitHub API only, so no PR code is ever executed.
       # Bump the SHA to roll out a new version.
-      REPOPILOT_REF: 57c68308c8743262760505d61c2d953da861a24d
+      REPOPILOT_REF: 905c96417c37eb139dd141eee1f026b1aabd4fb3
     steps:
       - uses: actions/setup-python@v5
         with:
