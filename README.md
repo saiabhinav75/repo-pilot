@@ -2,17 +2,17 @@
 
 An agentic AI pipeline that reviews pull requests. It reads the PR diff, asks Claude for a structured review, and posts it as a single advisory comment. Runs as a GitHub Actions check.
 
-**Status:** early build. Phases 0-1 (setup and a single-reviewer vertical slice) are coded and unit-tested. It has not yet been run end to end on a real PR, and there are no eval results yet. See [IMPLEMENTATION.md](IMPLEMENTATION.md) for the phase plan.
+**Status:** early build. Phases 0-1 (setup and a single-reviewer vertical slice) are done: the Action has reviewed a real PR and updated its comment on re-push. There are no eval results yet, so review quality is unmeasured. See [IMPLEMENTATION.md](IMPLEMENTATION.md) for the phase plan.
 
 ## What works today
 
 - GitHub Action on PR `opened`, `synchronize` and `reopened`. A new push cancels the stale run.
 - Fetches the PR metadata and diff through the GitHub API (PR code is never checked out or executed).
 - Diff-size guard: oversized diffs are truncated on a line boundary, with a notice in the comment.
-- One Claude call with a forced tool call, so the output is structured and validated (`file`, `line`, `severity`, `category`, `message`).
+- One Claude call using structured outputs, so the review is schema-validated (`file`, `line`, `severity`, `category`, `message`).
 - Posts one summary comment and updates it in place on re-push, so it never duplicates.
 - LangGraph workflow (`prepare -> review`), ready to fan out in later phases.
-- 6 offline unit tests (the LLM is faked) and ruff lint, both passing.
+- Offline unit tests (the LLM is faked) and ruff lint, both passing.
 
 ## Not built yet
 
@@ -28,7 +28,7 @@ An agentic AI pipeline that reviews pull requests. It reads the PR diff, asks Cl
 
 ## Run it
 
-Add an `ANTHROPIC_API_KEY` secret in the repo settings and open a PR from a branch in the same repo (fork PRs are skipped because they get no secrets). The workflow installs RepoPilot from a commit pinned in `REPOPILOT_REF` in `.github/workflows/repopilot.yml`; bump it to roll out new code.
+Add an `ANTHROPIC_API_KEY` secret (RepoPilot currently supports Claude only) in the repo settings and open a PR from a branch in the same repo (fork PRs are skipped because they get no secrets). The workflow installs RepoPilot from a commit pinned in `REPOPILOT_REF` in `.github/workflows/repopilot.yml`; bump it to roll out new code.
 
 Locally:
 
